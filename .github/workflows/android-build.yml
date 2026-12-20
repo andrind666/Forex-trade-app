@@ -30,7 +30,6 @@ jobs:
           distribution: temurin
           java-version: '17'
 
-      # v4 no longer requests Google's removed/deprecated "tools" SDK package.
       - name: Set up Android SDK
         uses: android-actions/setup-android@v4
         with:
@@ -39,11 +38,12 @@ jobs:
       - name: Accept Android SDK licenses
         run: yes | sdkmanager --licenses
 
+      # API 37 is published as android-37.0, not android-37.
       - name: Install Android SDK packages required by this project
         run: |
           sdkmanager --install \
-            "platforms;android-37" \
-            "build-tools;36.0.0" \
+            "platforms;android-37.0" \
+            "build-tools;37.0.0" \
             "platform-tools"
 
       - name: Set up Gradle
@@ -51,8 +51,7 @@ jobs:
         with:
           gradle-version: '9.3.1'
 
-      # This ZIP has gradle-wrapper.properties but is missing gradlew,
-      # gradlew.bat and gradle-wrapper.jar. Generate the wrapper in CI.
+      # The source ZIP did not include gradlew or gradle-wrapper.jar.
       - name: Generate Gradle Wrapper
         run: |
           gradle wrapper --gradle-version 9.3.1 --distribution-type bin
