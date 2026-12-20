@@ -2,13 +2,9 @@ name: Android Build - AI Forex Intelligence
 
 on:
   push:
-    branches:
-      - main
-      - master
+    branches: [main, master]
   pull_request:
-    branches:
-      - main
-      - master
+    branches: [main, master]
   workflow_dispatch:
 
 permissions:
@@ -34,22 +30,29 @@ jobs:
           distribution: temurin
           java-version: '17'
 
+      # v4 no longer requests Google's removed/deprecated "tools" SDK package.
       - name: Set up Android SDK
-        uses: android-actions/setup-android@v3
+        uses: android-actions/setup-android@v4
+        with:
+          packages: 'platform-tools'
 
-      - name: Install Android SDK packages
+      - name: Accept Android SDK licenses
+        run: yes | sdkmanager --licenses
+
+      - name: Install Android SDK packages required by this project
         run: |
-          sdkmanager --install "platforms;android-37" "build-tools;36.0.0" "platform-tools"
-          yes | sdkmanager --licenses
+          sdkmanager --install \
+            "platforms;android-37" \
+            "build-tools;36.0.0" \
+            "platform-tools"
 
-      - name: Set up Gradle 9.3.1
+      - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '9.3.1'
 
-      # The uploaded project contains gradle-wrapper.properties, but does not
-      # contain gradlew, gradlew.bat, or gradle-wrapper.jar.
-      # Generate the missing wrapper files in CI before using ./gradlew.
+      # This ZIP has gradle-wrapper.properties but is missing gradlew,
+      # gradlew.bat and gradle-wrapper.jar. Generate the wrapper in CI.
       - name: Generate Gradle Wrapper
         run: |
           gradle wrapper --gradle-version 9.3.1 --distribution-type bin
